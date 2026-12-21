@@ -1,14 +1,59 @@
-﻿:host {
-    max-width: 1280px;
-    padding: 2rem;
-    text-align: center;
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #1f2937;
 }
 
-th, td {
-    padding-left: 1rem;
-    padding-right: 1rem;
+.weather-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+button {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.loading {
+  color: #4b5563;
+}
+
+.error {
+  padding: 0.8rem;
+  border-left: 4px solid #dc2626;
+  background: #fee2e2;
 }
 
 table {
-    margin: 0 auto;
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  text-align: left;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: #eff6ff;
+}
+
+.details {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.35rem;
+  background: white;
 }

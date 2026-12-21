@@ -350,6 +350,10 @@ ASALocalRun/
 # Local History for Visual Studio
 .localhistory/
 
+# Generated weather cache
+WeatherHistoryDemo.Server/weather-data/*.json
+WeatherHistoryDemo.Server/weather-data/*.tmp
+
 # BeatPulse healthcheck temp database
 healthchecksdb
 
