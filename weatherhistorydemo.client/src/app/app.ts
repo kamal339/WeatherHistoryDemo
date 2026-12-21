@@ -21,7 +21,7 @@ export class App implements OnInit {
   public weather = signal<WeatherEntry[]>([]);
   public loading = signal(true);
   public errorMessage = signal<string | null>(null);
-  public newestFirst = signal(true);
+  public ascending = signal(false);
   public selected = signal<WeatherEntry | null>(null);
 
   constructor(private http: HttpClient) {}
@@ -47,12 +47,12 @@ export class App implements OnInit {
   }
 
   toggleSort(): void {
-    const descending = this.newestFirst();
-    this.newestFirst.set(!descending);
+    const nextAscending = !this.ascending();
+    this.ascending.set(nextAscending);
     this.weather.update(entries =>
       [...entries].sort((left, right) => {
         const comparison = left.date.localeCompare(right.date);
-        return descending ? comparison : -comparison;
+        return nextAscending ? comparison : -comparison;
       })
     );
   }

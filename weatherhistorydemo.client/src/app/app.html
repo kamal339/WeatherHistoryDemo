@@ -2,7 +2,7 @@
   <h1>Dallas Historical Weather</h1>
 
   <button type="button" (click)="toggleSort()">
-    Sort date {{ newestFirst() ? 'ascending' : 'descending' }}
+    Sort date {{ ascending() ? 'descending' : 'ascending' }}
   </button>
 
   <p class="loading" *ngIf="loading()">Loading weather data...</p>
