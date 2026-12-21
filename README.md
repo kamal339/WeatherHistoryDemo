@@ -42,6 +42,9 @@ Open-Meteo settings are in `WeatherHistoryDemo.Server/appsettings.json`:
 - `Latitude`: 32.78
 - `Longitude`: -96.8
 - `TimeoutSeconds`: HTTP timeout
+- `CorsOrigins`: permitted frontend origins for separate-origin development
+
+The application validates required Open-Meteo settings at startup. The configured Angular HTTPS origin is allowed through CORS; when using the Visual Studio SPA proxy, requests remain same-origin.
 
 ## Input and caching
 

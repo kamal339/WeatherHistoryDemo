@@ -17,3 +17,5 @@ One draft version cached API error responses as normal weather files. That would
 ## Code written or chosen deliberately
 
 The date parsing rules and normalized DTO shape were defined explicitly rather than delegated to a generic parser, because the exercise requires deterministic support for a small set of formats and an `April 31, 2022` invalid-date case. Cache behavior was also kept intentionally simple: file existence returns the cached entry, while missing or corrupted cache files trigger a fresh request.
+
+I manually reviewed startup configuration, CORS, and sort-state naming rather than relying solely on generated code. Explicit options validation prevents a missing or malformed external API base URL, coordinates, or timeout from reaching runtime; a named sort state keeps the UI action and label unambiguous.
