@@ -105,6 +105,8 @@ public sealed class WeatherService : IWeatherService
                 var status = response.StatusCode == HttpStatusCode.RequestTimeout
                     ? "timeout"
                     : "api_error";
+                _logger.LogWarning("Open-Meteo returned HTTP {StatusCode} ({Reason}) for {Date}",
+                    (int)response.StatusCode, response.ReasonPhrase, dateText);
                 return new WeatherEntryDto
                 {
                     Date = dateText,
@@ -123,7 +125,7 @@ public sealed class WeatherService : IWeatherService
 
             if (payload?.Daily is null || index < 0)
             {
-                return await SaveErrorAsync(dateText, "Open-Meteo returned no daily data for this date.", cancellationToken);
+                return GetErrorEntry(dateText, "Open-Meteo returned no daily data for this date.");
             }
 
             var entryWithData = new WeatherEntryDto
@@ -140,7 +142,7 @@ public sealed class WeatherService : IWeatherService
                 entryWithData.MaxTemperature is null &&
                 entryWithData.Precipitation is null)
             {
-                return await SaveErrorAsync(dateText, "Open-Meteo returned missing weather values for this date.", cancellationToken);
+                return GetErrorEntry(dateText, "Open-Meteo returned missing weather values for this date.");
             }
 
             await _repository.SaveAsync(entryWithData, cancellationToken);
@@ -149,7 +151,7 @@ public sealed class WeatherService : IWeatherService
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(exception, "Open-Meteo request timed out for {Date}", dateText);
-            return await SaveErrorAsync(dateText, "The weather request timed out.", cancellationToken);
+            return GetErrorEntry(dateText, "The weather request timed out.");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -158,24 +160,24 @@ public sealed class WeatherService : IWeatherService
         catch (HttpRequestException exception)
         {
             _logger.LogWarning(exception, "Open-Meteo network request failed for {Date}", dateText);
-            return await SaveErrorAsync(dateText, "Could not reach Open-Meteo.", cancellationToken);
+            return GetErrorEntry(dateText, "Could not reach Open-Meteo.");
         }
         catch (Exception exception) when (exception is JsonException)
         {
             _logger.LogWarning(exception, "Open-Meteo returned invalid JSON for {Date}", dateText);
-            return await SaveErrorAsync(dateText, "Open-Meteo returned an invalid response.", cancellationToken);
+            return GetErrorEntry(dateText, "Open-Meteo returned an invalid response.");
         }
     }
 
-    private Task<WeatherEntryDto> SaveErrorAsync(string date, string message, CancellationToken cancellationToken)
+    private static WeatherEntryDto GetErrorEntry(string date, string message)
     {
-        return Task.FromResult(new WeatherEntryDto
+        return new WeatherEntryDto
         {
             Date = date,
             Status = "error",
             ErrorMessage = message,
             Source = "api"
-        });
+        };
     }
 
     private string BuildUrl(string date)
