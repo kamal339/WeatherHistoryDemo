@@ -1,10 +1,27 @@
+using WeatherHistoryDemo.Server.Configuration;
+using WeatherHistoryDemo.Server.Repositories;
+using WeatherHistoryDemo.Server.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.Configure<OpenMeteoOptions>(
+    builder.Configuration.GetSection(OpenMeteoOptions.SectionName));
+
+builder.Services.AddScoped<IDateParser, DateParser>();
+builder.Services.AddScoped<IWeatherRepository, WeatherRepository>();
+builder.Services.AddScoped<IWeatherService, WeatherService>();
+
+builder.Services.AddHttpClient("OpenMeteo", (serviceProvider, client) =>
+{
+    var options = serviceProvider
+        .GetRequiredService<Microsoft.Extensions.Options.IOptions<OpenMeteoOptions>>()
+        .Value;
+    client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("WeatherHistoryDemo/1.0");
+});
 
 var app = builder.Build();
 
