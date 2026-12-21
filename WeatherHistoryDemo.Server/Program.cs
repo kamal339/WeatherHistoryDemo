@@ -7,8 +7,31 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-builder.Services.Configure<OpenMeteoOptions>(
-    builder.Configuration.GetSection(OpenMeteoOptions.SectionName));
+builder.Services.AddOptions<OpenMeteoOptions>()
+    .Bind(builder.Configuration.GetSection(OpenMeteoOptions.SectionName))
+    .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out _),
+        "OpenMeteo:BaseUrl must be a valid absolute URL.")
+    .Validate(options => options.Latitude is >= -90 and <= 90,
+        "OpenMeteo:Latitude must be between -90 and 90.")
+    .Validate(options => options.Longitude is >= -180 and <= 180,
+        "OpenMeteo:Longitude must be between -180 and 180.")
+    .Validate(options => options.TimeoutSeconds > 0,
+        "OpenMeteo:TimeoutSeconds must be greater than zero.")
+    .ValidateOnStart();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("WeatherUi", policy =>
+    {
+        var origins = builder.Configuration
+            .GetSection("CorsOrigins")
+            .Get<string[]>() ?? [];
+
+        policy.WithOrigins(origins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 builder.Services.AddScoped<IDateParser, DateParser>();
 builder.Services.AddScoped<IWeatherRepository, WeatherRepository>();
@@ -35,6 +58,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("WeatherUi");
 
 app.UseAuthorization();
 
