@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="weatherhistorydemo.client/weatherhistorydemo.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="WeatherHistoryDemo.Server/WeatherHistoryDemo.Server.csproj" />
+</Solution>
